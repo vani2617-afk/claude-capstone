@@ -1,7 +1,7 @@
 # SDLC State
 Story: Calculate Employee Annual Salary Based on Monthly Salary (user-story/user-story.txt, JIRA EPMCDMETST-80185)
 Slug: annual-salary-calculator   Branch: feature/annual-salary-calculator 
-Current stage: 4 Implementation planning   Status: IN_PROGRESS
+Current stage: 5 Implementation (P0)   Status: IN_PROGRESS
 
 ## Stages
 | Stage | Status | Approved at | Commit |
@@ -10,7 +10,8 @@ Current stage: 4 Implementation planning   Status: IN_PROGRESS
 | 1 Requirements | APPROVED | 2026-12-21 | see git log (G1 commit) |
 | 2 Architecture | APPROVED | 2026-12-21 | see git log (G2 commit) |
 | 3 Design review | APPROVED | 2026-12-21 | see git log (G3 commit) |
-| 4 Implementation planning | IN_PROGRESS | - | - |
+| 4 Implementation planning | APPROVED | 2026-12-21 | see git log (G4 commit) |
+| 5 Implementation | IN_PROGRESS (P0) | - | - |
 
 ## Retry counters
 | Stage unit | Attempts used (max 2) | Status | Last failure reason |
@@ -18,7 +19,8 @@ Current stage: 4 Implementation planning   Status: IN_PROGRESS
 | 0 Preflight | 1 | SUCCEEDED | - |
 | 1 Requirements | 1 of fresh budget (earlier 2 used, BLOCKED, human resume) | SUCCEEDED |
 | 2 Architecture | 1 (+1 revision v2, loop-back) | SUCCEEDED | - |
-| 3 Design review | 2 rounds (loop limit) | SUCCEEDED | - | FR-16 acceptance criteria lacks a When clause |
+| 3 Design review | 2 rounds (loop limit) | SUCCEEDED | - |
+| 4 Implementation planning | 2 | SUCCEEDED | docs-sync found section 7 vs Covers drift in attempt 1 (fixed) | FR-16 acceptance criteria lacks a When clause |
 
 ## Decisions (human answers)
 - [0] Use remote https://github.com/vani2617-afk/claude-capstone.git; run everything locally; do NOT push anything (no push, no PR creation) until the human says otherwise.
@@ -29,6 +31,7 @@ Current stage: 4 Implementation planning   Status: IN_PROGRESS
 - [2] G2 approved. The 4 low docs-sync inconsistencies are forwarded to Stage 3 design review.
 - [3] PROVISIONAL (reviewer-recommended defaults, to be confirmed by human at G3): DR-2 verify Enter/Tab structurally + requestSubmit, real keyboard as manual check; DR-4 runner temp dir inside workspace (gitignored), not OS temp; DR-6 package.json required (private, npm test, engines node>=20, no deps); DR-10 adopt minimal CSP meta (connect-src/form-action/base-uri/object-src none). DR-13: pass the classic-script deviation from code.md to code-reviewer and implementer briefs.
 - [3] G3 approved (human said approve; DR-19 choice not stated, so default B applied): DR-19 = B, accept the deviation: SC-78 (Enter) verified structurally + requestSubmit, real keyboard Enter/Tab manual or not run; NFR-8 timing measured in Node. requirements.md NOT changed. Four provisional decisions DR-2, DR-4, DR-6, DR-10 confirmed. DR-20..DR-25 and docs-sync leftovers U1, U2, U4 passed to the planner as constraints.
+- [4] G4 approved with orchestrator suggestions: (1) implementer owns the .gitignore edit (T-02); (2) docs-sync creates a placeholder-only .env.example stating there are no environment variables; (3) two extra test files (tests/salary.runner-safety.test.js, tests/salary.timing.test.js) accepted, delta vs architecture section 10 recorded here, architecture.md not edited; (4) DR-25: Node engines stays >=20. design-reviewer to correct DR-19 status to Resolved (option B, human decision at G3).
 - [0] `git init -b main` and `git remote add origin <url>` run locally per the human's pasted commands (push commands excluded).
 
 ## Assumptions accepted
@@ -41,3 +44,4 @@ Current stage: 4 Implementation planning   Status: IN_PROGRESS
 - [1] stage-scope run 2: in sync for mechanical items; 3 unresolved semantic notes (CLAUDE.md G7 history absent; SC-76/A-7 has no FR; story Story/Objective lines unmapped in 3.2)
 - [2] stage-scope: traceability Architecture column filled; 4 low unresolved items for architect (FR-19 result-area text vs hidden label span; render() signature mismatch; page heading undefined in DOM contract; section 4 Covers vs section 12 gaps) - forwarded to Stage 3 design review
 - [3] stage-scope: traceability rebuilt (v2); 4 unresolved: U1 section 4 tests-row Covers omits FR-14/15/21/22/NFR-3 (architect); U2 no evidence for Space on button, NFR-5 (architect); U3 DR-19 NFR-6/NFR-8 acceptance text vs T15 structural SC-78 and Node timing (human); U4 FR-20 de-DE only (architect, note)
+- [4] stage-scope run 2: traceability v4 in sync with plan; 4 unresolved: extra test files not in architecture section 10 (architect/human); DR-19 shows Open in design-review.md though state records option B (design-reviewer/orchestrator); .env.example vs security.md (human); .gitignore ownership (human)
