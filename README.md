@@ -63,12 +63,15 @@ node --test
 
 or `npm test`, which runs the same command. No browser is needed. Node.js 20 or later is required.
 
-At the time of writing, 491 tests run and all pass. The suites are in `tests/`:
+At the time of writing, 501 tests run: 500 pass and 1 is skipped. The skipped test is `FR-20 output is identical under a German locale environment` in `salary.format.test.js`. It runs a child process with `LANG` and `LC_ALL` set to a German locale. It is skipped when that does not change the locale, which is the case on Windows. The skip is reported as "FR-20 child-process evidence not run". The primary FR-20 evidence is the source guard and the de-DE browser run.
+
+The suites are in `tests/`:
 
 | Suite file | What it covers |
 |------------|----------------|
 | `salary.validate.test.js` | Validation rules, the five messages, their order and the accepted input syntax |
-| `salary.format.test.js` | Result formatting (two decimals, comma thousands separators) and the calculation at the grouping thresholds |
+| `salary.format.test.js` | Result formatting (two decimals, comma thousands separators), the calculation at the grouping thresholds and the FR-20 child-process locale test (may be skipped, see above) |
+| `salary.timing.test.js` | The 100 ms target (NFR-8) for 10,000-character inputs, measured in Node as the best of five runs |
 | `salary.page.test.js` | Page wiring with fake DOM objects: messages written as text, error and result replaced on each submit |
 | `salary.source-guard.test.js` | Checks on the source files: no forbidden APIs (for example `innerHTML`, `eval`, `fetch`, storage APIs, `Intl`, `toLocaleString`), no absolute local paths, the four Content Security Policy directives and the `package.json` contract |
 | `salary.assets.test.js` | Text contrast of at least 4.5:1 for the error and result colours, and a combined page size under 100,000 bytes |
@@ -86,12 +89,19 @@ The runner is not part of `node --test` discovery and must be run separately. It
 
 - It copies the page files into a run folder under `.tmp-browser-run/`, which is git-ignored, and adds the browser suite to the copy. The project files are not changed.
 - It runs the copy twice in headless mode: once with the browser's default locale and once with `--lang=de-DE`. The locale check runs only in the de-DE run.
+- In the de-DE run it checks that the locale was applied. If it was not, the FR-20 rows are not run. The runner then prints "locale not applied; FR-20 browser evidence: not run". If it was applied, it prints "locale applied; FR-20 browser evidence: run".
 - It stops any single run that takes longer than 60 seconds.
 - It deletes its run folder after each run. Run folders left by an interrupted run and older than 10 minutes are deleted when the next run starts.
 
-The browser suite checks the calculation and message scenarios from the scenario table, the label, button and ARIA wiring, that the entered text is kept, and that the form is submitted with `requestSubmit()`.
+The browser suite checks the calculation and message scenarios from the scenario table, the label, button and ARIA wiring, that the entered text is kept, and that the form is submitted with `requestSubmit()`. It also checks:
 
-At the time of writing, the default-locale run has 123 scenarios and the de-DE run has 124. All of them pass on Chrome and Edge.
+- No HTML injection from user input (`SC-64-NO-INJECTION`). The page's scripts and globals do not change, and `alert` is not called.
+- No storage use (`NFR-2-NO-STORAGE`). After submits, `localStorage`, `sessionStorage` and cookies are empty.
+- Resource timing (`NFR-2-RESOURCES-SUPPORTING`). This is supporting evidence only. The Content Security Policy blocks network requests, so the network evidence is the source guard test.
+- No uncaught errors or `console.error` calls on hostile input (`NFR-3-HOSTILE-INPUT-NO-ERRORS`).
+- The de-DE locale rows for FR-20, which run only when the locale was applied.
+
+At the time of writing, the default-locale run has 127 checks and the de-DE run has 131. All of them pass on Chrome and Edge.
 
 Exit codes:
 
@@ -121,6 +131,7 @@ tests/                         Node unit tests (run by node --test)
   salary.source-guard.test.js  Source checks: forbidden APIs, CSP, paths, package contract
   salary.assets.test.js        Colour contrast and page size
   salary.runner-safety.test.js Browser runner helpers
+  salary.timing.test.js        100 ms timing target (NFR-8)
 .tmp-browser-run/              Temporary run folders made by the browser runner (git-ignored)
 .env.example                   Environment template (comments only; the app reads no variables)
 .gitignore                     Files excluded from git (including .env)
@@ -146,8 +157,8 @@ The app has no configuration. It reads no environment variables and no config fi
 
 ## Status and known limitations
 
-- The calculator page, its validation and calculation, the Node unit suites and the Chrome and Edge browser suite are in place. At the time of writing, all of them pass.
-- Still to add (P2 and P3 items): a Node timing test for the 100 ms target (NFR-8); a de-DE locale precondition test (the de-DE run already reports `LOCALE-NOT-APPLIED` when the locale is not applied); browser security checks (no network requests and no page reload); a final scrub of the outputs; and an evidence run.
+- The calculator page, its validation and calculation, the Node unit suites (including the 100 ms timing test) and the Chrome and Edge browser suite are in place. At the time of writing, all of them pass. One Node test is skipped on Windows (see Testing).
 - The Enter key behaviour (FR-17) is checked in two ways. The test verifies the form structure and calls `requestSubmit()`. Real keyboard Enter and Tab behaviour is checked by hand. This is a documented deviation from a fully automated keyboard test (design review finding DR-19, option B).
-- Timing (NFR-8) is not yet tested. The Node timing test is still to be added.
+- The timing check (NFR-8) runs in Node only. It is not measured in the browser.
 - Firefox and Safari are not tested automatically. Chrome and Edge are the automated browsers.
+- A final evidence run and the final scrub of the outputs are still to come.

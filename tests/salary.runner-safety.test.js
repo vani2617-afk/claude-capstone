@@ -142,3 +142,82 @@ test('nfr12_stale_cleanup_without_a_run_base_removes_nothing_and_does_not_throw'
     fs.rmSync(workspace, { recursive: true, force: true });
   }
 });
+
+// T-26: the runner command line, without a browser. Argument arrays only; no shell.
+const childProcess = require('node:child_process');
+
+const RUNNER_PATH = path.join(WORKSPACE, 'run-salary-browser.js');
+const RUNNER_TIMEOUT_MS = 60000;
+const FAKE_TOKEN = 'ghp_FAKE0123456789abcdefghijklmnopqrstuv';
+const UUID_DIRECTORY_PATTERN = /^[0-9a-f-]{36}$/;
+const EXIT_BAD_INPUT = 2;
+const EXIT_NO_RESULT = 4;
+
+function runRunner(args) {
+  const environment = Object.assign({}, process.env, { GITHUB_TOKEN: FAKE_TOKEN });
+  const completed = childProcess.spawnSync(process.execPath, [RUNNER_PATH].concat(args), {
+    cwd: os.tmpdir(),
+    env: environment,
+    encoding: 'utf8',
+    timeout: RUNNER_TIMEOUT_MS,
+    shell: false,
+  });
+  return { status: completed.status, output: completed.stdout + completed.stderr };
+}
+
+function listRunDirectories() {
+  try {
+    return fs.readdirSync(BASE).filter(function (name) {
+      return UUID_DIRECTORY_PATTERN.test(name);
+    }).sort();
+  } catch (error) {
+    return [];
+  }
+}
+
+function assertOutputIsSafe(output, sensitiveStrings) {
+  const lowerOutput = output.toLowerCase();
+  for (const sensitive of sensitiveStrings) {
+    assert.equal(lowerOutput.includes(sensitive.toLowerCase()), false, 'output leaks a local path');
+  }
+  assert.equal(/[A-Za-z]:\|[A-Za-z]:\/|\/Users\/|\/home\//.test(output), false, 'output contains an absolute path');
+  assert.equal(/\n\s+at /.test(output), false, 'output contains a stack trace');
+  assert.equal(output.includes(FAKE_TOKEN), false, 'output leaks the seeded token');
+  assert.equal(output.includes('ghp_'), false, 'output leaks a token prefix');
+}
+
+const SENSITIVE_STRINGS = [WORKSPACE, process.execPath, os.tmpdir(), path.dirname(process.execPath)];
+
+test('nfr12_runner_without_argument_exits_2', function () {
+  const run = runRunner([]);
+  assert.equal(run.status, EXIT_BAD_INPUT);
+  assert.match(run.output, /usage:/);
+  assertOutputIsSafe(run.output, SENSITIVE_STRINGS);
+});
+
+test('nfr12_runner_with_two_arguments_exits_2', function () {
+  const run = runRunner([process.execPath, process.execPath]);
+  assert.equal(run.status, EXIT_BAD_INPUT);
+  assertOutputIsSafe(run.output, SENSITIVE_STRINGS);
+});
+
+test('nfr12_runner_with_a_directory_instead_of_a_file_exits_2', function () {
+  const run = runRunner([WORKSPACE]);
+  assert.equal(run.status, EXIT_BAD_INPUT);
+  assertOutputIsSafe(run.output, SENSITIVE_STRINGS);
+});
+
+test('nfr12_runner_with_a_missing_file_exits_2', function () {
+  const run = runRunner([path.join(WORKSPACE, 'no-such-browser.exe')]);
+  assert.equal(run.status, EXIT_BAD_INPUT);
+  assertOutputIsSafe(run.output, SENSITIVE_STRINGS);
+});
+
+test('nfr6_runner_without_a_result_marker_exits_4_and_leaves_no_run_directory', function () {
+  const directoriesBefore = listRunDirectories();
+  const run = runRunner([process.execPath]);
+  assert.equal(run.status, EXIT_NO_RESULT);
+  assert.match(run.output, /no result marker or invalid JSON/);
+  assert.deepEqual(listRunDirectories(), directoriesBefore);
+  assertOutputIsSafe(run.output, SENSITIVE_STRINGS);
+});

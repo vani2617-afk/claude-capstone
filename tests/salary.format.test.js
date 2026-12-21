@@ -2,6 +2,8 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const childProcess = require('node:child_process');
+const path = require('node:path');
 
 const { SalaryCalculator } = require('../salary.js');
 
@@ -77,4 +79,49 @@ test('FR-5 formatCents uses a comma for thousands and a full stop for decimals o
   assert.equal(text, '1,234,567.89');
   assert.equal(text.split(',').length, 3);
   assert.equal(text.split('.').length, 2);
+});
+
+const SALARY_PATH = path.resolve(__dirname, '..', 'salary.js');
+const GERMAN_LOCALE = 'de_DE.UTF-8';
+const CHILD_TIMEOUT_MS = 20000;
+const FR20_INPUTS = Object.freeze(['25,000.00', '1,000,000.00', '0.01', '123456.78']);
+
+// Fixed script text, no user input: prints the engine's locale probe and the calculator output for fixed inputs.
+const CHILD_SCRIPT = [
+  "const { SalaryCalculator } = require(process.argv[1]);",
+  "const inputs = JSON.parse(process.argv[2]);",
+  "const outputs = inputs.map((text) => SalaryCalculator.calculateAnnualSalary(text).annual);",
+  "console.log(JSON.stringify({ probe: (1234.5).toLocaleString(), outputs: outputs }));",
+].join('\n');
+
+function runChildWithLocale(localeName) {
+  const environment = Object.assign({}, process.env);
+  if (localeName !== null) {
+    Object.assign(environment, { LANG: localeName, LC_ALL: localeName, LANGUAGE: localeName });
+  }
+  const completed = childProcess.spawnSync(
+    process.execPath,
+    ['-e', CHILD_SCRIPT, SALARY_PATH, JSON.stringify(FR20_INPUTS)],
+    { env: environment, encoding: 'utf8', timeout: CHILD_TIMEOUT_MS, shell: false }
+  );
+  assert.equal(completed.status, 0);
+  return JSON.parse(completed.stdout);
+}
+
+// Supporting evidence only. The primary FR-20 evidence is the T-16 source guard and the browser de-DE run.
+test('FR-20 output is identical under a German locale environment (skipped when the locale did not change)', function (t) {
+  const defaultRun = runChildWithLocale(null);
+  const germanRun = runChildWithLocale(GERMAN_LOCALE);
+  if (germanRun.probe === defaultRun.probe) {
+    t.skip('locale not applied by LANG/LC_ALL in this Node build or platform; FR-20 child-process evidence not run');
+    return;
+  }
+  assert.deepEqual(germanRun.outputs, defaultRun.outputs);
+  assert.deepEqual(germanRun.outputs, ['300,000.00', '12,000,000.00', '0.12', '1,481,481.36']);
+});
+
+test('FR-20 the child-process harness returns the calculator output for fixed inputs', function () {
+  const run = runChildWithLocale(null);
+  assert.deepEqual(run.outputs, ['300,000.00', '12,000,000.00', '0.12', '1,481,481.36']);
+  assert.equal(typeof run.probe, 'string');
 });

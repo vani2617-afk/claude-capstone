@@ -219,9 +219,28 @@
     }
   }
 
+  // DR-23: the run only counts as locale evidence when the browser really formats numbers for the requested locale.
   function isLocaleApplied() {
-    return navigator.language.toLowerCase().startsWith(expectedLang.slice(0, 2).toLowerCase());
+    const languageMatches = navigator.language.toLowerCase().startsWith(expectedLang.slice(0, 2).toLowerCase());
+    const separatorsChanged = (1234.5).toLocaleString() !== (1234.5).toLocaleString('en-US');
+    return languageMatches && separatorsChanged;
   }
+
+  // FR-20 rows: expected output is the same fixed #,##0.00 text whatever the browser locale is.
+  const LOCALE_ROWS = Object.freeze([
+    ['FR-20-LOCALE-25000', '25,000.00', '300,000.00'],
+    ['FR-20-LOCALE-1000000', '1,000,000.00', '12,000,000.00'],
+    ['FR-20-LOCALE-ONE-CENT', '0.01', '0.12'],
+  ]);
+
+  // NFR-3 and NFR-9 rows: SC-24, SC-30, SC-50, SC-64 and SC-47 (functional only, no timing).
+  const HOSTILE_ROWS = Object.freeze([
+    ['SC-24', '', R],
+    ['SC-30', '9'.repeat(400), M],
+    ['SC-50', '   ', R],
+    ['SC-64', '<script>alert(1)</script>', N],
+    ['SC-47', '9'.repeat(10000), M],
+  ]);
 
   function recordAndBlockSubmit(event) {
     observedSubmits.push(event.defaultPrevented);
@@ -258,9 +277,6 @@
     check('MOUNT-OK', function () {
       return isSuccess(submitTyped('1'), '12.00');
     });
-    if (expectedLang) {
-      check('LOCALE-NOT-APPLIED', isLocaleApplied);
-    }
     check('SC-75', function () {
       return loadState !== null
         && loadState.error === '' && loadState.errorNodes === 0
@@ -372,6 +388,57 @@
     });
   }
 
+  function checkSecurityScenarios() {
+    check('SC-64-NO-INJECTION', function () {
+      const originalAlert = window.alert;
+      const globalsBefore = Object.keys(window).length;
+      const scriptsBefore = document.scripts.length;
+      let isAlertCalled = false;
+      window.alert = function () {
+        isAlertCalled = true;
+      };
+      let state;
+      try {
+        state = submitTyped('<script>alert(1)</script>');
+      } finally {
+        window.alert = originalAlert;
+      }
+      return isFailure(state, N)
+        && byId('salary-error').children.length === 0
+        && byId('annual-salary').children.length === 0
+        && document.scripts.length === scriptsBefore
+        && Object.keys(window).length === globalsBefore
+        && isAlertCalled === false;
+    });
+    check('NFR-2-NO-STORAGE', function () {
+      ['1', 'abc', '25,000.00'].forEach(submitTyped);
+      return localStorage.length === 0 && sessionStorage.length === 0 && document.cookie === '';
+    });
+    // Supporting only: CSP connect-src 'none' masks network use. The T-16 source guard is the network evidence.
+    check('NFR-2-RESOURCES-SUPPORTING', function () {
+      const entriesBefore = performance.getEntriesByType('resource').length;
+      ['1', 'abc', '25,000.00'].forEach(submitTyped);
+      return performance.getEntriesByType('resource').length === entriesBefore;
+    });
+    check('NFR-3-HOSTILE-INPUT-NO-ERRORS', function () {
+      const errorsBefore = capturedErrors.length;
+      const allHandled = HOSTILE_ROWS.every(function (row) {
+        return isFailure(submitTyped(row[1]), row[2]);
+      });
+      return allHandled && capturedErrors.length === errorsBefore;
+    });
+  }
+
+  function checkLocaleScenarios() {
+    if (!expectedLang) {
+      return;
+    }
+    check('LOCALE-NOT-APPLIED', isLocaleApplied);
+    if (isLocaleApplied()) {
+      LOCALE_ROWS.forEach(checkTypedRow);
+    }
+  }
+
   function writeResult() {
     const result = document.createElement('pre');
     result.id = 'suite-result';
@@ -415,6 +482,8 @@
     checkStateScenarios();
     checkAccessibilityScenarios();
     checkSubmitStructureScenarios();
+    checkSecurityScenarios();
+    checkLocaleScenarios();
     check('RUN-ERRORS', function () {
       return capturedErrors.length === 0;
     });

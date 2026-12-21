@@ -207,11 +207,19 @@ function failedIds(result) {
   });
 }
 
-function describeResult(variantName, result) {
+function describeLocale(variant, ids) {
+  if (!variant.lang) {
+    return '';
+  }
+  return ids.includes('LOCALE-NOT-APPLIED')
+    ? ' (locale not applied; FR-20 browser evidence: not run)'
+    : ' (locale applied; FR-20 browser evidence: run)';
+}
+
+function describeResult(variant, result) {
   const ids = failedIds(result);
-  const localeNote = ids.includes('LOCALE-NOT-APPLIED') ? ' (locale not applied)' : '';
-  return 'run ' + variantName + ': total=' + result.total + ' passed=' + result.passed
-    + ' failed=[' + ids.join(',') + ']' + localeNote;
+  return 'run ' + variant.name + ': total=' + result.total + ' passed=' + result.passed
+    + ' failed=[' + ids.join(',') + ']' + describeLocale(variant, ids);
 }
 
 async function executeVariant(executable, variant) {
@@ -239,7 +247,7 @@ async function executeVariant(executable, variant) {
       console.error('run ' + variant.name + ': no result marker or invalid JSON');
       return EXIT_NO_RESULT;
     }
-    console.log(describeResult(variant.name, result));
+    console.log(describeResult(variant, result));
     return result.failed.length === 0 && result.passed === result.total ? EXIT_OK : EXIT_TEST_FAILED;
   } finally {
     if (created) {
