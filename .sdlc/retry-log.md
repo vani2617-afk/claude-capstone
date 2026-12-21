@@ -2,3 +2,8 @@
 | Time | Stage unit | Attempt | Outcome | Failure class | Failure reason / error details | Retry result | Final status |
 |------|-----------|---------|---------|---------------|--------------------------------|--------------|--------------|
 | 2026-12-21 | 0 Preflight | 1 | PASS | - | - | - | SUCCEEDED |
+| 2026-12-21 | 1 Requirements | 1 | PASS | - | Validated: sections 1-9, 22 FR with G/W/T, 12 NFR with targets, unique IDs, no TBD | - | SUCCEEDED |
+| 2026-12-21 | 1 Requirements | 1 (re-assessed) | FAIL | VALIDATION | docs-sync: SC range cited as SC-01..SC-78 but only 58 SC ids defined (gaps 15-19, 32-39, 44-49, 69); FR-11(b) vs SC-57 conflict on '0,001'; metadata label 'Source' vs 'Based on' | Attempt 2 delegated to requirements-analyst | RETRYING |
+| 2026-12-21 | 1 Requirements | 2 | FAIL | VALIDATION | FR-16 acceptance criteria has Given/Then but no When (all other checks pass: 78 contiguous SC, 22 FR, 12 NFR, no TBD, Based-on label fixed) | none (budget exhausted) | BLOCKED |
+| 2026-12-21 | 1 Requirements | human resume (fresh budget) | - | - | Human said resume; fresh 2-attempt budget granted | Attempt 1 of new budget delegated: add When to FR-16 | RETRYING |
+| 2026-12-21 | 1 Requirements | 1 (after resume) | PASS | - | FR-16 When clause added; re-validated: 22 FR G/W/T, 12 NFR, 78 contiguous SC, no TBD/abs paths; docs-sync re-run done | - | SUCCEEDED |
