@@ -55,6 +55,20 @@ Rejected as not a valid number include: `+5000`, `.5`, `5.`, `1e3`, `25 000`, `5
 
 ## Testing
 
+### Last verified
+
+These facts come from the last recorded evidence run (Windows 11). They describe that run only.
+
+| Item | Last verified value |
+|------|---------------------|
+| Node.js | v26.14.0. The minimum declared in `package.json` is Node 20; Node 20 was not part of this run |
+| Chrome | 159.0.8154.112 |
+| Edge | 159.0.4402.72 |
+| `node --test` | 501 tests: 500 pass, 1 skipped, 0 fail |
+| Browser suite, default locale | 127 of 127 checks pass on Chrome and on Edge; exit code 0 |
+| Browser suite, de-DE locale | 131 of 131 checks pass on Chrome and on Edge; locale applied, so the FR-20 browser evidence ran; exit code 0 |
+| Firefox and Safari | Not run. Not automated |
+
 ### Unit tests (Node)
 
 ```
@@ -63,7 +77,7 @@ node --test
 
 or `npm test`, which runs the same command. No browser is needed. Node.js 20 or later is required.
 
-At the time of writing, 501 tests run: 500 pass and 1 is skipped. The skipped test is `FR-20 output is identical under a German locale environment` in `salary.format.test.js`. It runs a child process with `LANG` and `LC_ALL` set to a German locale. It is skipped when that does not change the locale, which is the case on Windows. The skip is reported as "FR-20 child-process evidence not run". The primary FR-20 evidence is the source guard and the de-DE browser run.
+The last verified run had 501 tests: 500 pass and 1 is skipped. The skipped test is `FR-20 output is identical under a German locale environment` in `salary.format.test.js`. It runs a child process with `LANG` and `LC_ALL` set to a German locale. It is skipped when that does not change the locale, which is the case on Windows. The skip is reported as "FR-20 child-process evidence not run". The primary FR-20 evidence is the source guard and the de-DE browser run.
 
 The suites are in `tests/`:
 
@@ -101,7 +115,7 @@ The browser suite checks the calculation and message scenarios from the scenario
 - No uncaught errors or `console.error` calls on hostile input (`NFR-3-HOSTILE-INPUT-NO-ERRORS`).
 - The de-DE locale rows for FR-20, which run only when the locale was applied.
 
-At the time of writing, the default-locale run has 127 checks and the de-DE run has 131. All of them pass on Chrome and Edge.
+In the last verified run, the default-locale run had 127 checks and the de-DE run had 131. All of them passed on Chrome and Edge (see Last verified).
 
 Exit codes:
 
@@ -122,6 +136,8 @@ index.html                     Page: Monthly Salary field, button, error and res
 salary.js                      Validation, calculation and DOM wiring (classic script, no modules)
 styles.css                     Page styling
 package.json                   Project metadata and the test script (no dependencies)
+README.md                      This file
+CHANGELOG.md                   Release history (Keep a Changelog format)
 run-salary-browser.js          Real-DOM test runner for Chrome or Edge
 salary-browser-suite.js        Real-DOM test scenarios injected into the runner's copy of the page
 tests/                         Node unit tests (run by node --test)
@@ -133,8 +149,10 @@ tests/                         Node unit tests (run by node --test)
   salary.runner-safety.test.js Browser runner helpers
   salary.timing.test.js        100 ms timing target (NFR-8)
 .tmp-browser-run/              Temporary run folders made by the browser runner (git-ignored)
-.env.example                   Environment template (comments only; the app reads no variables)
+.env.example                   Environment template: lists only the optional JIRA_PERSONAL_TOKEN name with a placeholder, for SDLC tooling (the calculator reads no variables)
 .gitignore                     Files excluded from git (including .env)
+.mcp.json                      Optional JIRA MCP server for reading user stories (pipeline tooling, not used by the app)
+scripts/                       Static check of the agent pipeline configuration (validate-sdlc-config.mjs; not used by the app)
 docs/                          Requirements, architecture and pipeline documents
 .claude/, .sdlc/, user-story/  Agent pipeline configuration, pipeline state and the source user story
 CLAUDE.md                      Project instructions for the AI-assisted delivery pipeline
@@ -146,7 +164,7 @@ The `docs/` folder holds the approved requirements, the architecture and the rev
 
 ## Configuration
 
-The app has no configuration. It reads no environment variables and no config files. `.env.example` lists no variables and exists only as a template. If a variable is ever added, its name will be listed there with a placeholder value, and the real value will stay in a git-ignored `.env` file.
+The calculator app has no configuration. It reads no environment variables and no config files. The optional SDLC tooling reads one variable, `JIRA_PERSONAL_TOKEN`, through `.mcp.json` to fetch user stories from JIRA; the calculator does not need it. `.env.example` lists that name with a placeholder value. Keep the real value in a git-ignored `.env` file or in the shell environment.
 
 ## Security and privacy
 
@@ -157,8 +175,7 @@ The app has no configuration. It reads no environment variables and no config fi
 
 ## Status and known limitations
 
-- The calculator page, its validation and calculation, the Node unit suites (including the 100 ms timing test) and the Chrome and Edge browser suite are in place. At the time of writing, all of them pass. One Node test is skipped on Windows (see Testing).
+- The calculator page, its validation and calculation, the Node unit suites (including the 100 ms timing test) and the Chrome and Edge browser suite are in place. They passed in the last verified run (see Testing). One Node test is skipped on Windows (see Testing).
 - The Enter key behaviour (FR-17) is checked in two ways. The test verifies the form structure and calls `requestSubmit()`. Real keyboard Enter and Tab behaviour is checked by hand. This is a documented deviation from a fully automated keyboard test (design review finding DR-19, option B).
 - The timing check (NFR-8) runs in Node only. It is not measured in the browser.
 - Firefox and Safari are not tested automatically. Chrome and Edge are the automated browsers.
-- A final evidence run and the final scrub of the outputs are still to come.

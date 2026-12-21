@@ -17,7 +17,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - FR-20 locale checks in the browser suite, which run only when the de-DE locale is applied.
 - Browser runner (`run-salary-browser.js`) for Chrome or Edge: a default-locale run and a `--lang=de-DE` run, a report of whether the locale was applied, a 60-second limit per run, exit codes 0 to 4, and cleanup of its temporary run folders in the git-ignored `.tmp-browser-run/`, including stale folders older than 10 minutes.
 - `package.json` with the `test` script and the Node 20 engine requirement. No runtime dependencies.
-- `.env.example` (comments only) and `.gitignore`.
+- `.env.example` (lists only the optional `JIRA_PERSONAL_TOKEN` name with a placeholder, for SDLC tooling; the calculator reads no variables) and `.gitignore`.
 - `README.md` with setup, usage, tests and project structure.
 
 ### Security
@@ -25,3 +25,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - User input and all messages are written with `textContent`. No HTML is parsed from user input.
 - No network calls, no storage (cookies, `localStorage`, `sessionStorage`, IndexedDB).
 - Content Security Policy meta tag in `index.html` (`connect-src 'none'`, `form-action 'none'`, `base-uri 'none'`, `object-src 'none'`).
+- Browser runner works only inside its git-ignored `.tmp-browser-run/` folder. It validates run IDs and deletes only UUID-named folders it created (path containment).
+- Runner output and error messages contain no absolute local paths, stack traces or tokens (tested).
+- `.gitignore` excludes `.env`, `.env.*` (except `.env.example`) and `.tmp-browser-run/`.

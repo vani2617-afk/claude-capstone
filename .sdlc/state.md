@@ -1,7 +1,7 @@
 # SDLC State
 Story: Calculate Employee Annual Salary Based on Monthly Salary (user-story/user-story.txt, JIRA EPMCDMETST-80185)
 Slug: annual-salary-calculator   Branch: feature/annual-salary-calculator 
-Current stage: 5 Implementation (P3)   Status: IN_PROGRESS
+Current stage: 6 Code review   Status: IN_PROGRESS
 
 ## Stages
 | Stage | Status | Approved at | Commit |
@@ -11,7 +11,8 @@ Current stage: 5 Implementation (P3)   Status: IN_PROGRESS
 | 2 Architecture | APPROVED | 2026-12-21 | see git log (G2 commit) |
 | 3 Design review | APPROVED | 2026-12-21 | see git log (G3 commit) |
 | 4 Implementation planning | APPROVED | 2026-12-21 | see git log (G4 commit) |
-| 5 Implementation | P0 APPROVED 2026-12-21 (commit: see git log); P1 APPROVED 2026-12-21; P2 APPROVED 2026-12-21; P3 IN_PROGRESS | - | - |
+| 5 Implementation | APPROVED (P0-P3, all 28 tasks Done) 2026-12-21 | 2026-12-21 | see git log |
+| 6 Code review | IN_PROGRESS | - | - |
 
 ## Retry counters
 | Stage unit | Attempts used (max 2) | Status | Last failure reason |
@@ -20,6 +21,7 @@ Current stage: 5 Implementation (P3)   Status: IN_PROGRESS
 | 1 Requirements | 1 of fresh budget (earlier 2 used, BLOCKED, human resume) | SUCCEEDED |
 | 2 Architecture | 1 (+1 revision v2, loop-back) | SUCCEEDED | - |
 | 3 Design review | 2 rounds (loop limit) | SUCCEEDED | - |
+| 5 Implementation P3 | 1 | SUCCEEDED | - |
 | 5 Implementation P2 | 1 | SUCCEEDED | - |
 | 5 Implementation P1 | 1 | SUCCEEDED | - |
 | 5 Implementation P0 | 1 | SUCCEEDED | - |
@@ -39,6 +41,7 @@ Current stage: 5 Implementation (P3)   Status: IN_PROGRESS
 - [5 P0] G5 (P0) approved. Accepted: T-01..T-08 verified manually, automated tests land in P1; package.json keeps name/version beyond T14 list.
 - [5 P1] G5 (P1) approved.
 - [5 P2] G5 (P2) approved.
+- [5 P3] G5 (P3) approved: Stage 5 complete. Accepted partial coverage handed to verification: NFR-6 (Firefox/Safari not automated, real keyboard Enter/Tab manual), NFR-8 (timing in Node), FR-20 (child-process test skipped on Windows; browser de-DE run is the evidence), NFR-5 (Space on button structural/manual).
 - [0] `git init -b main` and `git remote add origin <url>` run locally per the human's pasted commands (push commands excluded).
 
 ## Assumptions accepted
@@ -55,3 +58,4 @@ Current stage: 5 Implementation (P3)   Status: IN_PROGRESS
 - [5 P0] stage-scope: README.md, CHANGELOG.md created; traceability v5; 2 unresolved: package.json has name/version beyond T14 list (implementer remove or architect amend); T-01..T-08 Done with only manual evidence, automated tests sit in P1 tasks T-13..T-21
 - [5 P1] stage-scope: traceability v6, README testing section, CHANGELOG updated; 5 unresolved semantic: T-24 plan status Todo although LOCALE-NOT-APPLIED check exists from spike; DR-21..DR-24 still Open in design-review.md though implemented (design-reviewer to close after P2); U1/U2/U4 + extra test files (architect); .gitignore ownership accepted at G4
 - [5 P2] stage-scope: traceability v7 (28 Covered, 6 Partly), README, CHANGELOG; unresolved: DR-20/22/23 still Open in design-review.md though implemented (design-reviewer to close); NFR-8 requirements text says measured in Chrome vs Node timing (accepted DR-19 B); empty .tmp-browser-run/ at root (gitignored, T-28 scrub); fake ghp_ token fixture in tests/salary.runner-safety.test.js:151 to be built at runtime in T-28
+- [5 P3] stage-scope: traceability v8 (30 Covered / 4 Partly), README last-verified, CHANGELOG; DR-20..DR-24 closed/accepted by design-reviewer; .env.example to document JIRA_PERSONAL_TOKEN name only; docs/verification-report.md is Stage 7 (verifier), NFR-6 Firefox/Safari note goes there
