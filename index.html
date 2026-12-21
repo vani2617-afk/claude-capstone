@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy"
+        content="connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <title>Annual Salary Calculator</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <h1>Annual Salary Calculator</h1>
+    <form id="salary-form" novalidate>
+      <div class="field">
+        <label for="monthly-salary">Monthly Salary</label>
+        <input id="monthly-salary" type="text" autocomplete="off"
+               aria-describedby="salary-error">
+        <p id="salary-error" class="error" role="alert"></p>
+      </div>
+      <button type="submit">Calculate Annual Salary</button>
+    </form>
+    <p class="result">
+      <span id="result-label" hidden>Annual Salary:</span>
+      <output id="annual-salary" for="monthly-salary" aria-labelledby="result-label"></output>
+    </p>
+  </main>
+  <script src="salary.js"></script>
+</body>
+</html>

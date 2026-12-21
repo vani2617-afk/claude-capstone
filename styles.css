@@ -1,0 +1,75 @@
+:root {
+  --color-error-text: #9b1c1c;
+  --color-error-bg: #fdecec;
+  --color-result-text: #14532d;
+  --color-result-bg: #e6f4ea;
+  --color-page-text: #1f2933;
+  --color-page-bg: #ffffff;
+  --color-border: #7b8794;
+}
+
+body {
+  margin: 0;
+  padding: 2rem 1rem;
+  font-family: system-ui, "Segoe UI", Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--color-page-text);
+  background-color: var(--color-page-bg);
+}
+
+main {
+  max-width: 28rem;
+  margin: 0 auto;
+}
+
+h1 {
+  font-size: 1.5rem;
+  margin: 0 0 1.5rem;
+}
+
+.field {
+  margin-bottom: 1rem;
+}
+
+label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+input[type="text"] {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.5rem;
+  font-size: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+}
+
+input[aria-invalid="true"] {
+  border-color: var(--color-error-text);
+  outline: 2px solid var(--color-error-text);
+}
+
+.error {
+  margin: 0.25rem 0 0;
+  min-height: 1.5rem;
+  color: var(--color-error-text);
+  background-color: var(--color-error-bg);
+}
+
+button {
+  padding: 0.5rem 1rem;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.result {
+  margin-top: 1.5rem;
+  padding: 0.5rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--color-result-text);
+  background-color: var(--color-result-bg);
+}
