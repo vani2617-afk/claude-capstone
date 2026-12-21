@@ -9,7 +9,9 @@ const url = require('node:url');
 const WORKSPACE = __dirname;
 const RUN_BASE_NAME = '.tmp-browser-run';
 const RUN_ID_PATTERN = /^[0-9a-f-]{36}$/;
+const SCENARIO_ID_PATTERN = /^[A-Za-z0-9-]+$/;
 const RUN_TIMEOUT_MS = 60000;
+const STALE_AFTER_MS = 600000;
 const VIRTUAL_TIME_BUDGET_MS = 10000;
 const PAGE_FILES = Object.freeze(['index.html', 'salary.js', 'styles.css', 'salary-browser-suite.js']);
 const SALARY_SCRIPT_TAG = '<script src="salary.js"></script>';
@@ -127,21 +129,76 @@ function runBrowser(executable, args) {
   });
 }
 
+function countOccurrences(text, needle) {
+  return text.split(needle).length - 1;
+}
+
+function isValidFailedEntry(entry) {
+  return entry !== null && typeof entry === 'object' && typeof entry.id === 'string' && SCENARIO_ID_PATTERN.test(entry.id);
+}
+
+function isValidResultShape(parsed) {
+  return parsed !== null
+    && typeof parsed === 'object'
+    && Number.isInteger(parsed.total)
+    && parsed.total > 0
+    && Number.isInteger(parsed.passed)
+    && parsed.passed >= 0
+    && parsed.passed <= parsed.total
+    && Array.isArray(parsed.failed)
+    && parsed.failed.every(isValidFailedEntry);
+}
+
+/** Returns the parsed suite result, or null when the marked block is missing, duplicated or malformed. */
 function extractResult(stdout, nonce) {
   const start = 'SUITE-RESULT-START:' + nonce;
   const end = 'SUITE-RESULT-END:' + nonce;
+  if (countOccurrences(stdout, start) !== 1 || countOccurrences(stdout, end) !== 1) {
+    return null;
+  }
   const startIndex = stdout.indexOf(start);
   const endIndex = stdout.indexOf(end);
-  if (startIndex === -1 || endIndex === -1 || endIndex < startIndex) {
+  if (endIndex < startIndex) {
     return null;
   }
   try {
     const parsed = JSON.parse(stdout.slice(startIndex + start.length, endIndex));
-    const isShapeValid = Number.isInteger(parsed.total) && Number.isInteger(parsed.passed) && Array.isArray(parsed.failed);
-    return isShapeValid ? parsed : null;
+    return isValidResultShape(parsed) ? parsed : null;
   } catch (error) {
     return null;
   }
+}
+
+function isStaleRunDir(dir, nowMs) {
+  try {
+    const stat = fs.lstatSync(dir);
+    return stat.isDirectory() && nowMs - stat.mtimeMs >= STALE_AFTER_MS;
+  } catch (error) {
+    return false;
+  }
+}
+
+/** Removes old run directories left by an interrupted run; only contained, UUID-named directories are touched. */
+function removeStaleRunDirs(workspace, nowMs) {
+  let names;
+  try {
+    names = fs.readdirSync(path.join(workspace, RUN_BASE_NAME));
+  } catch (error) {
+    return 0;
+  }
+  let removedCount = 0;
+  for (const name of names) {
+    if (!RUN_ID_PATTERN.test(name) || !isStaleRunDir(resolveRunDir(workspace, name), nowMs)) {
+      continue;
+    }
+    try {
+      removeRunDir(workspace, name);
+      removedCount += 1;
+    } catch (error) {
+      console.error('warning: stale run directory cleanup failed');
+    }
+  }
+  return removedCount;
 }
 
 function failedIds(result) {
@@ -201,6 +258,7 @@ async function main(argv) {
     console.error('usage: node run-salary-browser.js "<browser-executable>" (one existing file)');
     return EXIT_BAD_INPUT;
   }
+  removeStaleRunDirs(WORKSPACE, Date.now());
   let exitCode = EXIT_OK;
   for (const variant of RUN_VARIANTS) {
     const variantCode = await executeVariant(executable, variant);
@@ -220,5 +278,10 @@ if (require.main === module) {
     }
   );
 } else {
-  module.exports = { resolveRunDir: resolveRunDir };
+  module.exports = {
+    resolveRunDir: resolveRunDir,
+    extractResult: extractResult,
+    removeStaleRunDirs: removeStaleRunDirs,
+    STALE_AFTER_MS: STALE_AFTER_MS,
+  };
 }

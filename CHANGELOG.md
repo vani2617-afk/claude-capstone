@@ -11,8 +11,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Calculator page (`index.html`, `styles.css`) with a Monthly Salary field, a Calculate Annual Salary button, an error area and a result area.
 - Validation and calculation (`salary.js`): Annual Salary = Monthly Salary x 12, shown with two decimal places and comma thousands separators.
 - The five validation messages defined in `docs/requirements.md`, section 5.
-- Node unit tests (`tests/salary.runner-safety.test.js`), run with `node --test`.
-- Real-DOM test runner spike (`run-salary-browser.js`, `salary-browser-suite.js`) for Chrome or Edge.
+- Node unit test suites in `tests/` (`salary.validate`, `salary.format`, `salary.page`, `salary.source-guard`, `salary.assets`, `salary.runner-safety`), run with `node --test`.
+- Real-DOM browser suite (`salary-browser-suite.js`) with calculation, message, label, ARIA and form-submit scenarios.
+- Browser runner (`run-salary-browser.js`) for Chrome or Edge: a default-locale run and a `--lang=de-DE` run, a 60-second limit per run, exit codes 0 to 4, and cleanup of its temporary run folders in the git-ignored `.tmp-browser-run/`, including stale folders older than 10 minutes.
 - `package.json` with the `test` script and the Node 20 engine requirement. No runtime dependencies.
 - `.env.example` (comments only) and `.gitignore`.
 - `README.md` with setup, usage, tests and project structure.
