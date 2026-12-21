@@ -7,3 +7,4 @@
 | 2026-12-21 | 1 Requirements | 2 | FAIL | VALIDATION | FR-16 acceptance criteria has Given/Then but no When (all other checks pass: 78 contiguous SC, 22 FR, 12 NFR, no TBD, Based-on label fixed) | none (budget exhausted) | BLOCKED |
 | 2026-12-21 | 1 Requirements | human resume (fresh budget) | - | - | Human said resume; fresh 2-attempt budget granted | Attempt 1 of new budget delegated: add When to FR-16 | RETRYING |
 | 2026-12-21 | 1 Requirements | 1 (after resume) | PASS | - | FR-16 When clause added; re-validated: 22 FR G/W/T, 12 NFR, 78 contiguous SC, no TBD/abs paths; docs-sync re-run done | - | SUCCEEDED |
+| 2026-12-21 | 2 Architecture | 1 | PASS | - | Validated: 13 template sections, every FR-1..22/NFR-1..12 in section 12, 13 choices with >=2 options, 2 mermaid blocks balanced, no TBD/abs paths | - | SUCCEEDED |
