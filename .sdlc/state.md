@@ -1,7 +1,7 @@
 # SDLC State
 Story: Calculate Employee Annual Salary Based on Monthly Salary (user-story/user-story.txt, JIRA EPMCDMETST-80185)
 Slug: annual-salary-calculator   Branch: feature/annual-salary-calculator 
-Current stage: 7 Verification   Status: IN_PROGRESS
+Current stage: 8 Pull request (docs final-scope)   Status: IN_PROGRESS
 
 ## Stages
 | Stage | Status | Approved at | Commit |
@@ -13,7 +13,8 @@ Current stage: 7 Verification   Status: IN_PROGRESS
 | 4 Implementation planning | APPROVED | 2026-12-21 | see git log (G4 commit) |
 | 5 Implementation | APPROVED (P0-P3, all 28 tasks Done) 2026-12-21 | 2026-12-21 | see git log |
 | 6 Code review | APPROVED | 2026-12-21 | see git log (G6 commit) |
-| 7 Verification | IN_PROGRESS | - | - |
+| 7 Verification | APPROVED (PASS) | 2026-12-22 | see git log (G7 commit) |
+| 8 Pull request | IN_PROGRESS (local draft only; no push) | - | - |
 
 ## Retry counters
 | Stage unit | Attempts used (max 2) | Status | Last failure reason |
@@ -22,6 +23,7 @@ Current stage: 7 Verification   Status: IN_PROGRESS
 | 1 Requirements | 1 of fresh budget (earlier 2 used, BLOCKED, human resume) | SUCCEEDED |
 | 2 Architecture | 1 (+1 revision v2, loop-back) | SUCCEEDED | - |
 | 3 Design review | 2 rounds (loop limit) | SUCCEEDED | - |
+| 7 Verification | 1 | SUCCEEDED | - |
 | 6 Code review | 1 (0 remediation loops) | SUCCEEDED | - |
 | 5 Implementation P3 | 1 | SUCCEEDED | - |
 | 5 Implementation P2 | 1 | SUCCEEDED | - |
@@ -45,6 +47,7 @@ Current stage: 7 Verification   Status: IN_PROGRESS
 - [5 P2] G5 (P2) approved.
 - [5 P3] G5 (P3) approved: Stage 5 complete. Accepted partial coverage handed to verification: NFR-6 (Firefox/Safari not automated, real keyboard Enter/Tab manual), NFR-8 (timing in Node), FR-20 (child-process test skipped on Windows; browser de-DE run is the evidence), NFR-5 (Space on button structural/manual).
 - [6] G6 approved as is: CR-1..CR-6 (Minor) and CR-7..CR-13 (Suggestion) accepted as known limitations, not fixed; to be listed in the PR Known Limitations.
+- [7] G7 approved (status PASS). Human accepted the limitations listed in docs/verification-report.md section Limitations and Accepted Decisions (items 1-8 incl. no coverage tool; manual checks M1-M10 remain NOT RUN by agents); story-acceptance test file delta vs architecture accepted. Stage 8 stops at local draft: no push, no gh pr create without explicit instruction.
 - [0] `git init -b main` and `git remote add origin <url>` run locally per the human's pasted commands (push commands excluded).
 
 ## Assumptions accepted
@@ -63,3 +66,4 @@ Current stage: 7 Verification   Status: IN_PROGRESS
 - [5 P2] stage-scope: traceability v7 (28 Covered, 6 Partly), README, CHANGELOG; unresolved: DR-20/22/23 still Open in design-review.md though implemented (design-reviewer to close); NFR-8 requirements text says measured in Chrome vs Node timing (accepted DR-19 B); empty .tmp-browser-run/ at root (gitignored, T-28 scrub); fake ghp_ token fixture in tests/salary.runner-safety.test.js:151 to be built at runtime in T-28
 - [5 P3] stage-scope: traceability v8 (30 Covered / 4 Partly), README last-verified, CHANGELOG; DR-20..DR-24 closed/accepted by design-reviewer; .env.example to document JIRA_PERSONAL_TOKEN name only; docs/verification-report.md is Stage 7 (verifier), NFR-6 Firefox/Safari note goes there
 - [6] stage-scope: traceability v9 (CR-1..CR-6 listed Open); unresolved: CR-1..CR-6 (implementer fix or accept), docs/code-review.md wrong line ref run-salary-browser.js:70-71 for nonce/lang (code-reviewer), CR-11 README sentence (human)
+- [7] stage-scope: traceability v10, README 516 tests, CHANGELOG; unresolved: story-acceptance test file not in architecture sections 9/10/12 (architect, accepted delta); .env.example lacks CLAUDE_PROJECT_DIR read by .claude hooks (docs-sync, final-scope pass); verification-report.md metadata cites traceability v9, now v10 (verifier, cosmetic)

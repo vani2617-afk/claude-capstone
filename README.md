@@ -64,7 +64,7 @@ These facts come from the last recorded evidence run (Windows 11). They describe
 | Node.js | v26.14.0. The minimum declared in `package.json` is Node 20; Node 20 was not part of this run |
 | Chrome | 159.0.8154.112 |
 | Edge | 159.0.4402.72 |
-| `node --test` | 501 tests: 500 pass, 1 skipped, 0 fail |
+| `node --test` | 516 tests: 515 pass, 1 skipped, 0 fail |
 | Browser suite, default locale | 127 of 127 checks pass on Chrome and on Edge; exit code 0 |
 | Browser suite, de-DE locale | 131 of 131 checks pass on Chrome and on Edge; locale applied, so the FR-20 browser evidence ran; exit code 0 |
 | Firefox and Safari | Not run. Not automated |
@@ -77,7 +77,7 @@ node --test
 
 or `npm test`, which runs the same command. No browser is needed. Node.js 20 or later is required.
 
-The last verified run had 501 tests: 500 pass and 1 is skipped. The skipped test is `FR-20 output is identical under a German locale environment` in `salary.format.test.js`. It runs a child process with `LANG` and `LC_ALL` set to a German locale. It is skipped when that does not change the locale, which is the case on Windows. The skip is reported as "FR-20 child-process evidence not run". The primary FR-20 evidence is the source guard and the de-DE browser run.
+The last verified run had 516 tests: 515 pass and 1 is skipped. The skipped test is `FR-20 output is identical under a German locale environment` in `salary.format.test.js`. It runs a child process with `LANG` and `LC_ALL` set to a German locale. It is skipped when that does not change the locale, which is the case on Windows. The skip is reported as "FR-20 child-process evidence not run". The primary FR-20 evidence is the source guard and the de-DE browser run.
 
 The suites are in `tests/`:
 
@@ -90,6 +90,7 @@ The suites are in `tests/`:
 | `salary.source-guard.test.js` | Checks on the source files: no forbidden APIs (for example `innerHTML`, `eval`, `fetch`, storage APIs, `Intl`, `toLocaleString`), no absolute local paths, the four Content Security Policy directives and the `package.json` contract |
 | `salary.assets.test.js` | Text contrast of at least 4.5:1 for the error and result colours, and a combined page size under 100,000 bytes |
 | `salary.runner-safety.test.js` | Browser runner helpers: run-folder containment, result-marker parsing and stale-folder cleanup |
+| `salary.story-acceptance.test.js` | The story's own test cases TC01 to TC12 and acceptance criteria AC01, AC02, AC11 and AC12, with the story's exact message text (15 tests) |
 
 ### Browser tests (real DOM)
 
@@ -148,6 +149,7 @@ tests/                         Node unit tests (run by node --test)
   salary.assets.test.js        Colour contrast and page size
   salary.runner-safety.test.js Browser runner helpers
   salary.timing.test.js        100 ms timing target (NFR-8)
+  salary.story-acceptance.test.js Story cases TC01 to TC12 and AC01, AC02, AC11, AC12
 .tmp-browser-run/              Temporary run folders made by the browser runner (git-ignored)
 .env.example                   Environment template: lists only the optional JIRA_PERSONAL_TOKEN name with a placeholder, for SDLC tooling (the calculator reads no variables)
 .gitignore                     Files excluded from git (including .env)
@@ -164,7 +166,7 @@ The `docs/` folder holds the approved requirements, the architecture and the rev
 
 ## Configuration
 
-The calculator app has no configuration. It reads no environment variables and no config files. The optional SDLC tooling reads one variable, `JIRA_PERSONAL_TOKEN`, through `.mcp.json` to fetch user stories from JIRA; the calculator does not need it. `.env.example` lists that name with a placeholder value. Keep the real value in a git-ignored `.env` file or in the shell environment.
+The calculator app has no configuration. It reads no environment variables and no config files. The optional SDLC tooling reads one variable, `JIRA_PERSONAL_TOKEN`, through `.mcp.json` to fetch user stories from JIRA; the calculator does not need it. The SDLC hooks in `.claude/hooks/` also read `CLAUDE_PROJECT_DIR`, which Claude Code sets; it is not a secret and is not a setting you provide. `.env.example` lists that name with a placeholder value. Keep the real value in a git-ignored `.env` file or in the shell environment.
 
 ## Security and privacy
 

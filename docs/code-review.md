@@ -1,6 +1,6 @@
 # Code Review — Calculate Employee Annual Salary Based on Monthly Salary
 
-Based on: docs/requirements.md v1, docs/architecture.md v2, docs/design-review.md, docs/impl-plan.md v1   Version: 1 (round 1)   Status: In review
+Based on: docs/requirements.md v1, docs/architecture.md v2, docs/design-review.md, docs/impl-plan.md v1   Version: 1 (round 1)   Status: Approved
 
 Scope: branch `feature/annual-salary-calculator`, commits `33df773..20e5974` (application files only): `salary.js`, `index.html`, `styles.css`, `package.json`, `run-salary-browser.js`, `salary-browser-suite.js`, `tests/*.test.js` (7 files), `.gitignore`, `.env.example`, `README.md`, `CHANGELOG.md`.   Reviewer: code-reviewer
 
