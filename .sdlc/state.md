@@ -50,6 +50,8 @@ Current stage: 8 Pull request   Status: COMPLETE (local draft; PR not created, n
 - [6] G6 approved as is: CR-1..CR-6 (Minor) and CR-7..CR-13 (Suggestion) accepted as known limitations, not fixed; to be listed in the PR Known Limitations.
 - [7] G7 approved (status PASS). Human accepted the limitations listed in docs/verification-report.md section Limitations and Accepted Decisions (items 1-8 incl. no coverage tool; manual checks M1-M10 remain NOT RUN by agents); story-acceptance test file delta vs architecture accepted. Stage 8 stops at local draft: no push, no gh pr create without explicit instruction.
 - [8] G8 approved for the local draft only. Human has NOT authorised push or PR creation; no agent has contacted origin. Open decision for the human: how to publish given that the local main baseline commit is not on the remote.
+- [8] Human explicitly asked to publish the entire project (2026-12-22). Branch feature/annual-salary-calculator published to origin and verified (remote SHA equals local HEAD 0584cda). Publishing the main branch was BLOCKED by the repo guard hook (pre-tool-guard); not bypassed. No PR created.
+- [8] Human then said hooks were disabled and to proceed with publishing main, but rejected that tool call and redirected: do NOT publish main; instead create one combined document of all SDLC documents (docs/sdlc-documents.md, generated mechanically from the artifacts) and publish it to the feature branch. Main remains unpublished.
 - [0] `git init -b main` and `git remote add origin <url>` run locally per the human's pasted commands (push commands excluded).
 
 ## Assumptions accepted
