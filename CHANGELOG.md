@@ -18,7 +18,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - FR-20 locale checks in the browser suite, which run only when the de-DE locale is applied.
 - Browser runner (`run-salary-browser.js`) for Chrome or Edge: a default-locale run and a `--lang=de-DE` run, a report of whether the locale was applied, a 60-second limit per run, exit codes 0 to 4, and cleanup of its temporary run folders in the git-ignored `.tmp-browser-run/`, including stale folders older than 10 minutes.
 - `package.json` with the `test` script and the Node 20 engine requirement. No runtime dependencies.
-- `.env.example` (lists only the optional `JIRA_PERSONAL_TOKEN` name with a placeholder, for SDLC tooling; the calculator reads no variables) and `.gitignore`.
+- `.env.example` with placeholder names only: `JIRA_PERSONAL_TOKEN` (SDLC tooling) and the commented `CLAUDE_PROJECT_DIR` (SDLC hooks). The calculator reads no variables. Also `.gitignore`, which excludes `.env`, `.env.*` (except `.env.example`) and `.tmp-browser-run/`.
+- Agent pipeline configuration for AI-assisted delivery: agents, skills, rules, commands and hooks in `.claude/`, pipeline records in `docs/` and `.sdlc/`, the hook regression tests in `.claude/hooks/` and the static check `scripts/validate-sdlc-config.mjs`.
 - `README.md` with setup, usage, tests and project structure.
 
 ### Security

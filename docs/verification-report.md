@@ -2,9 +2,9 @@
 
 Date: 2026-12-21   Status: PASS (G7 approved 2026-12-22)
 
-Based on: docs/requirements.md (Version 1, Approved), docs/architecture.md (Version 2), docs/design-review.md, docs/impl-plan.md, docs/code-review.md (Approve with notes), docs/traceability.md (Version 10), user-story/user-story.txt (JIRA EPMCDMETST-80185)   Version: 1   Status: Draft
+Based on: docs/requirements.md (Version 1, Approved), docs/architecture.md (Version 2), docs/design-review.md, docs/impl-plan.md, docs/code-review.md (Approve with notes), docs/traceability.md, user-story/user-story.txt (JIRA EPMCDMETST-80185)   Version: 1   Status: Draft
 
-Headline: PASS. Every Must requirement that can be automated passed in this session. The limitations are listed in section "Limitations and Accepted Decisions". Most were accepted earlier by the human (DR-19 option B at G3, the partial-coverage hand-over at G5 (P3), CR-1 to CR-13 at G6, as recorded in `.sdlc/state.md`). Items marked "for human decision at G7" are presented at G7 and are not yet approved. Gate G7 has not been decided.
+Headline: PASS. Every Must requirement that can be automated passed in this session. The limitations are listed in section "Limitations and Accepted Decisions". Most were accepted earlier by the human (DR-19 option B at G3, the partial-coverage hand-over at G5 (P3), CR-1 to CR-13 at G6, as recorded in `.sdlc/state.md`). Gate G7 was approved by the human on 2026-12-22 with the limitations in that section accepted as listed (items 1 to 8). The manual checks M1 to M10 remain NOT RUN by any agent and are for the human to perform. No separate G7 exception exists beyond these accepted limitations.
 
 ## Baseline
 
@@ -195,7 +195,7 @@ FR-20 is PARTIAL only because the supporting Node child-process test skips and f
 | NFR-11 contrast 4.5:1 | `tests/salary.assets.test.js`: `NFR-11 the error text on the error background has a contrast ratio of at least 4.5`, `NFR-11 the result text on the result background ...`, `NFR-11 contrast function self-test` (2) | PASS |
 | NFR-12 no secrets, stack traces, absolute paths | source-guard `NFR-12 index.html / styles.css / salary.js / docs/impl-plan.md contains no absolute local path`, `NFR-12 NFR-7 .gitignore lists .tmp-browser-run/ and .env`; runner-safety `nfr12_*` (25, each runner case also asserts no path, no stack trace, no seeded fake token); my own scans below | PASS |
 
-PARTIAL items are FR-17, FR-20, NFR-5, NFR-6 and NFR-8. They are the partial coverage handed over at G5 (P3) and accepted there (see "Limitations and Accepted Decisions"). FR-17 is Should; the others are Must but their automatable part passed. The unrun part rests on DR-19 option B (G3), assumption A-8 (G1) and the G5 (P3) hand-over; all remain for confirmation at G7.
+PARTIAL items are FR-17, FR-20, NFR-5, NFR-6 and NFR-8. They are the partial coverage handed over at G5 (P3) and accepted there (see "Limitations and Accepted Decisions"). FR-17 is Should; the others are Must but their automatable part passed. The unrun part rests on DR-19 option B (G3), assumption A-8 (G1) and the G5 (P3) hand-over; all were accepted at G7 on 2026-12-22.
 
 ## Requirements-to-Test Traceability
 
@@ -288,16 +288,16 @@ These two mismatches are documentation updates caused by this stage. They do not
 
 ## Limitations and Accepted Decisions (not defects)
 
-Earlier human decisions, as recorded in `.sdlc/state.md`: DR-19 option B at G3 (Enter and Tab verified structurally plus `requestSubmit()`, real keyboard manual or not run; NFR-8 timing measured in Node); the partial-coverage hand-over at G5 (P3) (NFR-6 Firefox and Safari not automated, NFR-8 timing in Node, FR-20 child-process test skipped on Windows with the de-DE browser run as evidence, NFR-5 Space on the button structural or manual); CR-1 to CR-13 at G6. Gate G7 has not been decided. No G7 exception exists. The items below are presented for the human's decision at G7; the tag on each item says what was accepted earlier and what is still open.
+Earlier human decisions, as recorded in `.sdlc/state.md`: DR-19 option B at G3 (Enter and Tab verified structurally plus `requestSubmit()`, real keyboard manual or not run; NFR-8 timing measured in Node); the partial-coverage hand-over at G5 (P3) (NFR-6 Firefox and Safari not automated, NFR-8 timing in Node, FR-20 child-process test skipped on Windows with the de-DE browser run as evidence, NFR-5 Space on the button structural or manual); CR-1 to CR-13 at G6. Gate G7 was approved by the human on 2026-12-22 with the limitations below accepted as listed (items 1 to 8). The manual checks M1 to M10 remain NOT RUN by any agent and are for the human to perform. No separate G7 exception exists beyond these accepted limitations. The tag on each item says what was accepted earlier.
 
-1. NFR-6: Firefox and Safari were not run (assumption A-8, RK-7). Only Chrome 159.0.8154.112 and Edge 159.0.4402.72 were run. Accepted earlier at G1 (A-8) and in the G5 (P3) hand-over; confirm at G7.
-2. NFR-6, FR-17, NFR-5: real keyboard Enter and Tab were not run; they are manual (impl-plan section 6.1). The browser suite proves the structure, `requestSubmit()` and `defaultPrevented`, not physical key presses. Accepted earlier: DR-19 option B at G3 and the G5 (P3) hand-over; confirm at G7.
-3. NFR-5: Space on the button is structural only (a native `button type="submit"`); screen-reader announcement is manual (RK-4). The Space-on-button part was handed over at G5 (P3); the screen-reader part was not separately accepted. For human decision at G7.
-4. NFR-8: the under-100 ms timing was measured in Node (`tests/salary.timing.test.js`), not in Chrome from click to DOM update. Accepted earlier: DR-19 option B at G3 and the G5 (P3) hand-over; confirm at G7.
-5. FR-20: the child-process German-locale test in `tests/salary.format.test.js` is skipped on this Windows machine because `LANG` and `LC_ALL` do not change the locale. The de-DE browser run (131 of 131, locale applied, on Chrome and Edge) is the evidence. Accepted earlier in the G5 (P3) hand-over; confirm at G7. fr-FR was not run (optional); for human decision at G7.
+1. NFR-6: Firefox and Safari were not run (assumption A-8, RK-7). Only Chrome 159.0.8154.112 and Edge 159.0.4402.72 were run. Accepted earlier at G1 (A-8) and in the G5 (P3) hand-over; accepted at G7 (2026-12-22).
+2. NFR-6, FR-17, NFR-5: real keyboard Enter and Tab were not run; they are manual (impl-plan section 6.1). The browser suite proves the structure, `requestSubmit()` and `defaultPrevented`, not physical key presses. Accepted earlier: DR-19 option B at G3 and the G5 (P3) hand-over; accepted at G7 (2026-12-22).
+3. NFR-5: Space on the button is structural only (a native `button type="submit"`); screen-reader announcement is manual (RK-4). The Space-on-button part was handed over at G5 (P3); the screen-reader part was not separately accepted before G7. Accepted at G7 (2026-12-22).
+4. NFR-8: the under-100 ms timing was measured in Node (`tests/salary.timing.test.js`), not in Chrome from click to DOM update. Accepted earlier: DR-19 option B at G3 and the G5 (P3) hand-over; accepted at G7 (2026-12-22).
+5. FR-20: the child-process German-locale test in `tests/salary.format.test.js` is skipped on this Windows machine because `LANG` and `LC_ALL` do not change the locale. The de-DE browser run (131 of 131, locale applied, on Chrome and Edge) is the evidence. Accepted earlier in the G5 (P3) hand-over; accepted at G7 (2026-12-22). fr-FR was not run (optional); accepted at G7 (2026-12-22).
 6. Code-review notes: CR-1 to CR-6 (Minor) and CR-7 to CR-13 (Suggestion), detail in docs/code-review.md. Accepted at G6 as known limitations, not fixed. In particular: CR-1 the Windows absolute-path regex in the runner-safety test does not match backslash paths, and `SENSITIVE_STRINGS` still covers today's output; CR-2 a test reads the real `.tmp-browser-run/` listing; CR-3 the browser suite has no top-level `catch`; CR-4 the runner timeout kill may wait on an inherited pipe; CR-5 empty `.error` and `.result` boxes are visible by CSS reading; CR-6 the SC table is duplicated in two files. I did not re-assess these; no failure of this stage traces to them.
-7. No coverage tool is configured (`Not Found: coverage tool`). Not covered by any earlier decision; for human decision at G7.
-8. The manual checks M1 to M10 below were not run and have not been accepted by the human; for human decision at G7.
+7. No coverage tool is configured (`Not Found: coverage tool`). Not covered by any earlier decision; accepted at G7 (2026-12-22).
+8. The manual checks M1 to M10 below were not run by any agent; G7 (2026-12-22) accepted this limitation, and the checks are for the human to perform.
 
 ## Manual Checks for the Human (NOT RUN by the agent)
 

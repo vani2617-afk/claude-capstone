@@ -151,7 +151,7 @@ tests/                         Node unit tests (run by node --test)
   salary.timing.test.js        100 ms timing target (NFR-8)
   salary.story-acceptance.test.js Story cases TC01 to TC12 and AC01, AC02, AC11, AC12
 .tmp-browser-run/              Temporary run folders made by the browser runner (git-ignored)
-.env.example                   Environment template: lists only the optional JIRA_PERSONAL_TOKEN name with a placeholder, for SDLC tooling (the calculator reads no variables)
+.env.example                   Environment template: lists only placeholder names for SDLC tooling (JIRA_PERSONAL_TOKEN, and the commented CLAUDE_PROJECT_DIR); the calculator reads no variables
 .gitignore                     Files excluded from git (including .env)
 .mcp.json                      Optional JIRA MCP server for reading user stories (pipeline tooling, not used by the app)
 scripts/                       Static check of the agent pipeline configuration (validate-sdlc-config.mjs; not used by the app)
@@ -171,7 +171,7 @@ The calculator app has no configuration. It reads no environment variables and n
 ## Security and privacy
 
 - User input and all messages are written with `textContent`. No HTML is parsed from user input, and `innerHTML` is not used.
-- The page sends no data over the network. The Content Security Policy meta tag in `index.html` sets `connect-src 'none'` and `form-action 'none'`.
+- The page sends no data over the network. The Content Security Policy meta tag in `index.html` sets `connect-src 'none'`, `form-action 'none'`, `base-uri 'none'` and `object-src 'none'`.
 - The app does not store the entered salary. It uses no cookies, `localStorage`, `sessionStorage` or IndexedDB.
 - No secrets, tokens or credentials are needed or stored.
 
